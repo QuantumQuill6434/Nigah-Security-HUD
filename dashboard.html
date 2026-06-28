@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIGAH // AI Security Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #0a0b10;
+            --bg-surface: rgba(18, 20, 29, 0.7);
+            --border-glow: rgba(0, 240, 255, 0.15);
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --warning: #ffb300;
+            --alert: #ff0055;
+            --alert-glow: rgba(ff, 0, 85, 0.3);
+            --success: #00ff66;
+            --text-main: #f0f1f5;
+            --text-muted: #8a8f9f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 85, 0.03) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Layout */
+        .app-container {
+            display: grid;
+            grid-template-rows: 70px 1fr;
+            height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(10, 11, 16, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+            animation: pulse 2s infinite alternate;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #00f0ff, #00ff66);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(0, 255, 102, 0.08);
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            border-radius: 20px;
+            color: var(--success);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .status-pill.alerting {
+            background: rgba(255, 0, 85, 0.08);
+            border-color: rgba(255, 0, 85, 0.2);
+            color: var(--alert);
+            animation: border-flash 1s infinite;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 25px;
+            padding: 25px;
+            overflow: hidden;
+            height: calc(100vh - 70px);
+        }
+
+        .main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .side-column {
+            display: grid;
+            grid-template-rows: 1.2fr 1fr;
+            gap: 25px;
+            overflow: hidden;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 240, 255, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Live Camera Panel */
+        .feed-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1.333; /* Matches 4:3 webcam view */
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #camera-feed-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .placeholder-feed {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            background: linear-gradient(135deg, #0e0f18, #07080d);
+            gap: 15px;
+        }
+
+        .placeholder-feed i {
+            font-size: 48px;
+            color: var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg, 
+                rgba(255, 0, 0, 0.06), 
+                rgba(0, 255, 0, 0.02), 
+                rgba(0, 0, 255, 0.06)
+            );
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-overlay-text {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary-glow);
+            z-index: 15;
+            background: rgba(10, 11, 16, 0.6);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .metric-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Activity Logs */
+        .logs-container {
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 5px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.01);
+            border-left: 3px solid var(--text-muted);
+        }
+
+        .log-entry.safe {
+            border-left-color: var(--success);
+            background: rgba(0, 255, 102, 0.02);
+        }
+
+        .log-entry.warning {
+            border-left-color: var(--warning);
+            background: rgba(255, 179, 0, 0.02);
+        }
+
+        .log-entry.alert {
+            border-left-color: var(--alert);
+            background: rgba(255, 0, 85, 0.02);
+            animation: row-flash 2s infinite alternate;
+        }
+
+        .log-time {
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .log-msg {
+            word-break: break-word;
+        }
+
+        /* Intruder Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .gallery-card {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+            position: relative;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 8px;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gallery-time {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .gallery-type {
+            color: var(--text-main);
+        }
+
+        /* Control Panel */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(0, 240, 255, 0.08);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn.active-pause {
+            background: rgba(255, 179, 0, 0.1);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 0.6; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+
+        @keyframes border-flash {
+            0% { border-color: rgba(255, 0, 85, 0.2); }
+            50% { border-color: rgba(255, 0, 85, 0.8); }
+            100% { border-color: rgba(255, 0, 85, 0.2); }
+        }
+
+        @keyframes row-flash {
+            0% { background: rgba(255, 0, 85, 0.01); }
+            100% { background: rgba(255, 0, 85, 0.05); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+                height: auto;
+            }
+            .side-column {
+                grid-template-rows: auto auto;
+            }
+            .app-container {
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <i class="fa-solid fa-eye logo-icon"></i>
+                <div class="logo-text">NIGAH</div>
+                <div class="logo-badge">SECURE</div>
+            </div>
+            
+            <div class="system-status">
+                <div class="status-pill" id="system-status-pill">
+                    <span class="status-dot"></span>
+                    <span id="status-text">MONITORING ACTIVE</span>
+                </div>
+                <div class="controls">
+                    <button class="btn" id="pause-btn" onclick="togglePause()">
+                        <i class="fa-solid fa-pause"></i> PAUSE SYSTEM
+                    </button>
+                    <button class="btn" onclick="takeSnapshot()">
+                        <i class="fa-solid fa-camera"></i> CAPTURE
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <div class="dashboard">
+            <!-- Left Main Column -->
+            <div class="main-column">
+                <!-- Camera Feed -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-circle-play"></i> LIVE CAMERA EDGE SCANNER
+                        </div>
+                        <div class="controls">
+                            <span id="fps-counter" style="font-family: monospace; font-size: 11px; color: var(--text-muted);">REFRESHING ENGINE...</span>
+                        </div>
+                    </div>
+                    <div class="feed-container">
+                        <div class="scanlines"></div>
+                        <div class="hud-overlay-text" id="hud-cam-overlay">HUD FEED: ACTIVE</div>
+                        <div id="feed-viewport" class="placeholder-feed">
+                            <i class="fa-solid fa-video"></i>
+                            <span>WAITING FOR BACKEND FEED...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Admin Presence</span>
+                        <span class="metric-val" id="metric-admin">STANDBY</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Motion Zone</span>
+                        <span class="metric-val" id="metric-motion">INACTIVE</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Objects Scan</span>
+                        <span class="metric-val" id="metric-objects">0 ITEMS</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Wake Language</span>
+                        <span class="metric-val" id="metric-lang">ENGLISH</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar Column -->
+            <div class="side-column">
+                <!-- Activity Logs -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-server"></i> REAL-TIME TELEMETRY LOGS
+                        </div>
+                    </div>
+                    <div class="logs-container" id="logs-list">
+                        <!-- Logs populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Snapshot Gallery -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fa-solid fa-images"></i> SECURITY SNAPSHOTS
+                        </div>
+                    </div>
+                    <div class="gallery-grid" id="gallery-list">
+                        <!-- Snapshots populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to fetch status in real time -->
+    <script>
+        let isPaused = false;
+
+        function renderDashboard(data, isMock = false) {
+            // Update Status Pill
+            const statusPill = document.getElementById('system-status-pill');
+            const statusText = document.getElementById('status-text');
+            statusText.textContent = data.alert_level.toUpperCase() === 'ALERT' ? 'INTRUDER WARNING' : (data.paused ? 'PAUSED' : 'MONITORING ACTIVE');
+            
+            if (data.alert_level === 'alert') {
+                statusPill.className = 'status-pill alerting';
+            } else {
+                statusPill.className = 'status-pill';
+            }
+
+            // Update Metrics
+            document.getElementById('metric-admin').textContent = data.admin_present ? 'ONLINE' : 'STANDBY';
+            document.getElementById('metric-admin').style.color = data.admin_present ? 'var(--success)' : 'var(--text-muted)';
+            
+            document.getElementById('metric-motion').textContent = data.motion_detected ? data.motion_zone.toUpperCase() : 'INACTIVE';
+            document.getElementById('metric-motion').style.color = data.motion_detected ? 'var(--warning)' : 'var(--text-muted)';
+            
+            document.getElementById('metric-objects').textContent = data.objects_count > 0 ? `${data.objects_count} ITEMS` : '0 ITEMS';
+            document.getElementById('metric-lang').textContent = data.language.toUpperCase();
+
+            // Update Pause button state
+            const pauseBtn = document.getElementById('pause-btn');
+            isPaused = data.paused;
+            if (isPaused) {
+                pauseBtn.className = 'btn active-pause';
+                pauseBtn.innerHTML = '<i class="fa-solid fa-play"></i> RESUME SYSTEM';
+            } else {
+                pauseBtn.className = 'btn';
+                pauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i> PAUSE SYSTEM';
+            }
+
+            // Render camera feed or placeholder
+            const viewport = document.getElementById('feed-viewport');
+            if (data.camera_active && !data.paused) {
+                const src = isMock 
+                    ? 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=640&h=480&q=80'
+                    : `/api/feed?t=${new Date().getTime()}`;
+                viewport.innerHTML = `<img src="${src}" id="camera-feed-img" alt="camera feed" style="filter: hue-rotate(180deg) brightness(0.85) contrast(1.15);">`;
+            } else if (data.paused) {
+                viewport.innerHTML = `
+                    <div class="placeholder-feed" style="color: var(--warning)">
+                        <i class="fa-solid fa-pause"></i>
+                        <span>MONITORING SUSPENDED</span>
+                    </div>
+                `;
+            } else {
+                viewport.innerHTML = `
+                    <div class="placeholder-feed">
+                        <i class="fa-solid fa-video-slash"></i>
+                        <span>CAMERA ENGINE OFFLINE</span>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('fps-counter').textContent = data.paused ? 'PAUSED' : 'AI-ENGINE FPS: 24';
+
+            // Update Logs
+            const logsList = document.getElementById('logs-list');
+            logsList.innerHTML = '';
+            data.logs.forEach(log => {
+                const div = document.createElement('div');
+                let cls = 'log-entry';
+                if (log.type === 'alert') cls += ' alert';
+                else if (log.type === 'warning') cls += ' warning';
+                else if (log.type === 'safe') cls += ' safe';
+                
+                div.className = cls;
+                div.innerHTML = `
+                    <span class="log-time">[${log.time}]</span>
+                    <span class="log-msg">${log.message}</span>
+                `;
+                logsList.appendChild(div);
+            });
+
+            // Update Gallery snapshots
+            const galleryList = document.getElementById('gallery-list');
+            galleryList.innerHTML = '';
+            if (data.snapshots && data.snapshots.length > 0) {
+                data.snapshots.forEach(snap => {
+                    const card = document.createElement('div');
+                    card.className = 'gallery-card';
+                    card.onclick = () => window.open(snap.url, '_blank');
+                    card.innerHTML = `
+                        <img src="${snap.url}" alt="snapshot">
+                        <div class="gallery-info">
+                            <span class="gallery-time">${snap.time}</span>
+                            <span class="gallery-type">${snap.type}</span>
+                        </div>
+                    `;
+                    galleryList.appendChild(card);
+                });
+            } else {
+                galleryList.innerHTML = `<span style="font-size: 11px; color: var(--text-muted); grid-column: 1/-1; text-align: center; padding-top: 20px;">No snapshots captured yet.</span>`;
+            }
+        }
+
+        function updateDashboard() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => renderDashboard(data, false))
+                .catch(err => {
+                    console.log("Offline mode - displaying preview mock data.");
+                    const mockData = {
+                        alert_level: 'warning',
+                        paused: false,
+                        admin_present: true,
+                        motion_detected: true,
+                        motion_zone: 'center',
+                        objects_count: 2,
+                        language: 'ur',
+                        camera_active: true,
+                        logs: [
+                            { time: '11:58:12', message: 'NIGAH AI: Banda detected in center zone', type: 'warning' },
+                            { time: '11:57:45', message: 'Motion detected in Center Zone', type: 'warning' },
+                            { time: '11:55:20', message: 'Admin "Muhammad" recognized, status secure', type: 'safe' }
+                        ],
+                        snapshots: [
+                            { url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80', time: '11:57:45', type: 'Intruder' },
+                            { url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80', time: '11:55:20', type: 'Admin' }
+                        ]
+                    };
+                    renderDashboard(mockData, true);
+                });
+        }
+
+        function togglePause() {
+            fetch('/api/control', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'pause' })
+            }).then(() => updateDashboard());
+        }
+
+        function takeSnapshot() {
+            fetch('/api/control', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'snapshot' })
+            }).then(() => {
+                alert("Manual security snapshot captured!");
+                updateDashboard();
+            });
+        }
+
+        // Sync Dashboard stats every 1 second
+        setInterval(updateDashboard, 1000);
+        updateDashboard();
+    </script>
+</body>
+</html>

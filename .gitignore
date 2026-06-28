@@ -1,0 +1,16 @@
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local weights and data
+*.pt
+events.log
+snapshots/
+
+# Credentials & Admin Registration (DO NOT PUSH)
+admin_config.json
+admin.jpg
+groq_api_key.txt
+.env
